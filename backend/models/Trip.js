@@ -46,6 +46,10 @@ const Trip = sequelize.define('Trip', {
     defaultValue: DataTypes.UUIDV4,
     unique: true,
   },
+  plannedBudget: {
+    type: DataTypes.FLOAT,
+    allowNull: true,
+  },
 }, {
   tableName: 'Trips',
   timestamps: true,

@@ -7,6 +7,7 @@ import {
   deleteTrip,
 } from '../controllers/tripController.js';
 import { protect } from '../middleware/authMiddleware.js';
+import { getTripBudget, updateTripBudget } from '../controllers/budgetController.js';
 
 import tripStopRoutes from './tripStopRoutes.js';
 
@@ -17,6 +18,10 @@ router.use('/:tripId/stops', tripStopRoutes);
 
 // Apply 'protect' middleware to all trip routes
 router.use(protect);
+
+router.route('/:tripId/budget')
+  .get(getTripBudget)
+  .put(updateTripBudget);
 
 router.route('/')
   .post(createTrip)
