@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Button } from './components/ui/Button.jsx';
 import { Input } from './components/ui/Input.jsx';
 import { Select } from './components/ui/Select.jsx';
@@ -42,6 +43,7 @@ import {
   Map,
   Compass
 } from 'lucide-react';
+import { LoginPage, SignupPage, ForgotPasswordPage, ResetPasswordPage } from './pages/AuthPages.jsx';
 
 function ShowcaseContent() {
   const { showToast } = useToast();
@@ -530,10 +532,21 @@ function ShowcaseContent() {
   );
 }
 
+function AuthRoutes() {
+  const location = useLocation();
+  const authenticated = Boolean(localStorage.getItem('gt_token'));
+  if (authenticated && ['/login', '/signup', '/forgot-password', '/reset-password'].includes(location.pathname)) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return <Routes>
+    <Route path="/login" element={<LoginPage />} />
+    <Route path="/signup" element={<SignupPage />} />
+    <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+    <Route path="/reset-password" element={<ResetPasswordPage />} />
+    <Route path="*" element={<ShowcaseContent />} />
+  </Routes>;
+}
+
 export default function App() {
-  return (
-    <ToastProvider>
-      <ShowcaseContent />
-    </ToastProvider>
-  );
+  return <ToastProvider><BrowserRouter><AuthRoutes /></BrowserRouter></ToastProvider>;
 }
