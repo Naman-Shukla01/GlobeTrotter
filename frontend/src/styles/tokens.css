@@ -1,0 +1,135 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* Color Palette - Premium Warm/Cool Neutrals with Deep Slate Accent */
+  --gt-color-bg: #faf9f6;            /* Warm soft alabaster background */
+  --gt-color-surface: #ffffff;       /* Pure white card backgrounds */
+  --gt-color-surface-hover: #fcfbf9; /* Extremely subtle card hover */
+  --gt-color-surface-muted: #f4f3ef; /* Slightly darker neutral surface */
+  
+  --gt-color-text-primary: #18181b;   /* Off-black for crisp readability */
+  --gt-color-text-secondary: #52525b; /* Soft gray for captions and metadata */
+  --gt-color-text-muted: #a1a1aa;     /* Faded gray for placeholder/disabled */
+  --gt-color-text-inverse: #ffffff;   /* Contrast text on dark backgrounds */
+  
+  --gt-color-primary: #18181b;        /* Deep Charcoal for buttons and primary actions */
+  --gt-color-primary-hover: #27272a;  /* Hover state for primary actions */
+  --gt-color-secondary: #f4f4f5;      /* Light gray for secondary buttons/elements */
+  --gt-color-secondary-hover: #e4e4e7;/* Secondary hover */
+  
+  /* Status Colors */
+  --gt-color-success: #10b981;
+  --gt-color-success-bg: #ecfdf5;
+  --gt-color-success-border: #a7f3d0;
+  
+  --gt-color-warning: #f59e0b;
+  --gt-color-warning-bg: #fffbeb;
+  --gt-color-warning-border: #fde68a;
+  
+  --gt-color-danger: #ef4444;
+  --gt-color-danger-bg: #fef2f2;
+  --gt-color-danger-border: #fecaca;
+  
+  --gt-color-info: #3b82f6;
+  --gt-color-info-bg: #eff6ff;
+  --gt-color-info-border: #bfdbfe;
+  
+  /* Borders & Focus */
+  --gt-color-border: #e4e4e7;
+  --gt-color-border-hover: #d4d4d8;
+  --gt-color-focus: #18181b;
+  --gt-color-focus-ring: rgba(24, 24, 27, 0.12);
+  
+  /* Typography */
+  --gt-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --gt-font-display: 'Outfit', 'Inter', var(--gt-font-sans);
+  
+  /* Font Sizes */
+  --gt-text-xs: 0.75rem;     /* 12px */
+  --gt-text-sm: 0.875rem;    /* 14px */
+  --gt-text-base: 1rem;      /* 16px */
+  --gt-text-md: 1.125rem;    /* 18px */
+  --gt-text-lg: 1.25rem;     /* 20px */
+  --gt-text-xl: 1.5rem;      /* 24px */
+  --gt-text-2xl: 1.875rem;   /* 30px */
+  --gt-text-3xl: 2.25rem;    /* 36px */
+  
+  /* Font Weights */
+  --gt-weight-light: 300;
+  --gt-weight-normal: 400;
+  --gt-weight-medium: 500;
+  --gt-weight-semibold: 600;
+  --gt-weight-bold: 700;
+  
+  /* Spacing Scale (4px base) */
+  --gt-space-0-5: 0.125rem; /* 2px */
+  --gt-space-1: 0.25rem;    /* 4px */
+  --gt-space-2: 0.5rem;     /* 8px */
+  --gt-space-3: 0.75rem;    /* 12px */
+  --gt-space-4: 1rem;       /* 16px */
+  --gt-space-5: 1.25rem;    /* 20px */
+  --gt-space-6: 1.5rem;     /* 24px */
+  --gt-space-8: 2rem;       /* 32px */
+  --gt-space-10: 2.5rem;    /* 40px */
+  --gt-space-12: 3rem;      /* 48px */
+  --gt-space-16: 4rem;      /* 64px */
+  
+  /* Border Radius */
+  --gt-radius-sm: 4px;
+  --gt-radius-md: 6px;
+  --gt-radius-lg: 8px;
+  --gt-radius-xl: 12px;
+  --gt-radius-full: 9999px;
+  
+  /* Borders */
+  --gt-border-width: 1px;
+  --gt-border: var(--gt-border-width) solid var(--gt-color-border);
+  
+  /* Shadows - Minimal & Soft (No heavy dark overlays) */
+  --gt-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+  --gt-shadow-md: 0 4px 12px 0 rgba(0, 0, 0, 0.03), 0 1px 3px 0 rgba(0, 0, 0, 0.02);
+  --gt-shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.04), 0 4px 8px -2px rgba(0, 0, 0, 0.02);
+  --gt-shadow-overlay: 0 20px 25px -5px rgba(24, 24, 27, 0.05), 0 10px 10px -5px rgba(24, 24, 27, 0.02);
+  
+  /* Transitions */
+  --gt-transition-fast: 120ms cubic-bezier(0.16, 1, 0.3, 1);
+  --gt-transition-normal: 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  --gt-transition-slow: 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  
+  /* Layout Max-Width */
+  --gt-max-width-container: 1200px;
+}
+
+/* Base resets & styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--gt-font-sans);
+  background-color: var(--gt-color-bg);
+  color: var(--gt-color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--gt-font-display);
+  font-weight: var(--gt-weight-medium);
+  letter-spacing: -0.02em;
+}
+
+/* Focus Ring Utility */
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--gt-color-surface), 0 0 0 4px var(--gt-color-focus);
+}

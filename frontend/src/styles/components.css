@@ -1,0 +1,876 @@
+/* ==========================================
+   GlobeTrotter Reusable Component Primitives
+   ========================================== */
+
+/* 1. BUTTONS */
+.gt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gt-space-2);
+  font-family: var(--gt-font-sans);
+  font-size: var(--gt-text-sm);
+  font-weight: var(--gt-weight-medium);
+  border-radius: var(--gt-radius-md);
+  border: var(--gt-border-width) solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  text-decoration: none;
+  transition: all var(--gt-transition-fast);
+  position: relative;
+}
+
+/* Button Focus State */
+.gt-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--gt-color-surface), 0 0 0 4px var(--gt-color-focus);
+}
+
+/* Button Sizes */
+.gt-btn--sm {
+  padding: var(--gt-space-1-5) var(--gt-space-3);
+  font-size: var(--gt-text-xs);
+  height: 32px;
+}
+
+.gt-btn--md {
+  padding: var(--gt-space-2) var(--gt-space-4);
+  font-size: var(--gt-text-sm);
+  height: 40px;
+}
+
+.gt-btn--lg {
+  padding: var(--gt-space-3) var(--gt-space-6);
+  font-size: var(--gt-text-base);
+  height: 48px;
+}
+
+/* Button Variants */
+.gt-btn--primary {
+  background-color: var(--gt-color-primary);
+  color: var(--gt-color-text-inverse);
+}
+.gt-btn--primary:hover:not(:disabled) {
+  background-color: var(--gt-color-primary-hover);
+}
+
+.gt-btn--secondary {
+  background-color: var(--gt-color-secondary);
+  color: var(--gt-color-text-primary);
+}
+.gt-btn--secondary:hover:not(:disabled) {
+  background-color: var(--gt-color-secondary-hover);
+}
+
+.gt-btn--outline {
+  background-color: transparent;
+  border-color: var(--gt-color-border);
+  color: var(--gt-color-text-primary);
+}
+.gt-btn--outline:hover:not(:disabled) {
+  background-color: var(--gt-color-surface-muted);
+  border-color: var(--gt-color-border-hover);
+}
+
+.gt-btn--ghost {
+  background-color: transparent;
+  color: var(--gt-color-text-primary);
+}
+.gt-btn--ghost:hover:not(:disabled) {
+  background-color: var(--gt-color-secondary);
+}
+
+.gt-btn--danger {
+  background-color: var(--gt-color-danger);
+  color: var(--gt-color-text-inverse);
+}
+.gt-btn--danger:hover:not(:disabled) {
+  background-color: #dc2626; /* Darker red */
+}
+
+/* Button Utility States */
+.gt-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.gt-btn--full {
+  width: 100%;
+}
+
+.gt-btn--loading {
+  color: transparent !important;
+  pointer-events: none;
+}
+
+.gt-btn__spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+  margin-left: -8px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: gt-spin 0.75s linear infinite;
+}
+
+@keyframes gt-spin {
+  to { transform: rotate(360deg); }
+}
+
+
+/* 2. INPUTS & FIELDS */
+.gt-form-group {
+  margin-bottom: var(--gt-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gt-space-1-5);
+  width: 100%;
+}
+
+.gt-label {
+  font-size: var(--gt-text-xs);
+  font-weight: var(--gt-weight-semibold);
+  color: var(--gt-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.gt-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.gt-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 var(--gt-space-3);
+  font-size: var(--gt-text-sm);
+  background-color: var(--gt-color-surface);
+  border: var(--gt-border);
+  border-radius: var(--gt-radius-md);
+  transition: border-color var(--gt-transition-fast), box-shadow var(--gt-transition-fast);
+}
+
+.gt-input:hover:not(:disabled) {
+  border-color: var(--gt-color-border-hover);
+}
+
+.gt-input:focus {
+  outline: none;
+  border-color: var(--gt-color-focus);
+  box-shadow: 0 0 0 3px var(--gt-color-focus-ring);
+}
+
+.gt-input:disabled {
+  background-color: var(--gt-color-surface-muted);
+  color: var(--gt-color-text-muted);
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.gt-input--error {
+  border-color: var(--gt-color-danger) !important;
+}
+
+.gt-input--error:focus {
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
+}
+
+.gt-input-icon-left {
+  padding-left: var(--gt-space-9) !important;
+}
+
+.gt-input-icon-right {
+  padding-right: var(--gt-space-9) !important;
+}
+
+.gt-field-icon {
+  position: absolute;
+  color: var(--gt-color-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+}
+
+.gt-field-icon--left {
+  left: 6px;
+}
+
+.gt-field-icon--right {
+  right: 6px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.gt-helper-text {
+  font-size: var(--gt-text-xs);
+  color: var(--gt-color-text-secondary);
+}
+
+.gt-error-text {
+  font-size: var(--gt-text-xs);
+  color: var(--gt-color-danger);
+  font-weight: var(--gt-weight-medium);
+}
+
+
+/* 3. SELECT */
+.gt-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2352525b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right var(--gt-space-3) center;
+  background-size: 16px;
+  padding-right: var(--gt-space-8) !important;
+}
+
+
+/* 4. TEXTAREA */
+.gt-textarea {
+  min-height: 80px;
+  padding: var(--gt-space-2) var(--gt-space-3);
+  font-family: inherit;
+  resize: vertical;
+}
+
+
+/* 5. SEARCH INPUT */
+.gt-search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+
+/* 6. CARDS */
+.gt-card {
+  background-color: var(--gt-color-surface);
+  border: var(--gt-border);
+  border-radius: var(--gt-radius-md);
+  box-shadow: var(--gt-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform var(--gt-transition-fast), box-shadow var(--gt-transition-fast), border-color var(--gt-transition-fast);
+}
+
+.gt-card--hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--gt-shadow-md);
+  border-color: var(--gt-color-border-hover);
+}
+
+.gt-card-header {
+  padding: var(--gt-space-4) var(--gt-space-5);
+  border-bottom: var(--gt-border);
+}
+
+.gt-card-body {
+  padding: var(--gt-space-4) var(--gt-space-5);
+  flex-grow: 1;
+}
+
+.gt-card-footer {
+  padding: var(--gt-space-3) var(--gt-space-5);
+  background-color: var(--gt-color-surface-hover);
+  border-top: var(--gt-border);
+}
+
+
+/* 7. BADGES */
+.gt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gt-space-1);
+  padding: var(--gt-space-0-5) var(--gt-space-2);
+  border-radius: var(--gt-radius-full);
+  font-size: var(--gt-text-xs);
+  font-weight: var(--gt-weight-medium);
+  line-height: 1;
+}
+
+.gt-badge--neutral {
+  background-color: var(--gt-color-secondary);
+  color: var(--gt-color-text-primary);
+}
+
+.gt-badge--primary {
+  background-color: var(--gt-color-primary);
+  color: var(--gt-color-text-inverse);
+}
+
+.gt-badge--success {
+  background-color: var(--gt-color-success-bg);
+  color: var(--gt-color-success);
+  border: 1px solid var(--gt-color-success-border);
+}
+
+.gt-badge--warning {
+  background-color: var(--gt-color-warning-bg);
+  color: var(--gt-color-warning);
+  border: 1px solid var(--gt-color-warning-border);
+}
+
+.gt-badge--danger {
+  background-color: var(--gt-color-danger-bg);
+  color: var(--gt-color-danger);
+  border: 1px solid var(--gt-color-danger-border);
+}
+
+.gt-badge--info {
+  background-color: var(--gt-color-info-bg);
+  color: var(--gt-color-info);
+  border: 1px solid var(--gt-color-info-border);
+}
+
+.gt-badge__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+
+/* 8. AVATAR */
+.gt-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--gt-radius-full);
+  background-color: var(--gt-color-surface-muted);
+  color: var(--gt-color-text-secondary);
+  font-weight: var(--gt-weight-semibold);
+  font-family: var(--gt-font-display);
+  overflow: hidden;
+  position: relative;
+  user-select: none;
+}
+
+.gt-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gt-avatar--sm {
+  width: 28px;
+  height: 28px;
+  font-size: var(--gt-text-xs);
+}
+
+.gt-avatar--md {
+  width: 40px;
+  height: 40px;
+  font-size: var(--gt-text-sm);
+}
+
+.gt-avatar--lg {
+  width: 56px;
+  height: 56px;
+  font-size: var(--gt-text-base);
+}
+
+.gt-avatar--xl {
+  width: 80px;
+  height: 80px;
+  font-size: var(--gt-text-xl);
+}
+
+.gt-avatar-badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--gt-color-surface);
+}
+
+.gt-avatar-badge--online {
+  background-color: var(--gt-color-success);
+}
+
+.gt-avatar-badge--offline {
+  background-color: var(--gt-color-text-muted);
+}
+
+
+/* 9. TABS */
+.gt-tabs-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gt-space-4);
+  width: 100%;
+}
+
+.gt-tabs-list {
+  display: flex;
+  border-bottom: var(--gt-border);
+  gap: var(--gt-space-6);
+}
+
+.gt-tab-trigger {
+  padding: var(--gt-space-2) 0;
+  background: transparent;
+  border: none;
+  font-size: var(--gt-text-sm);
+  font-weight: var(--gt-weight-medium);
+  color: var(--gt-color-text-secondary);
+  cursor: pointer;
+  position: relative;
+  transition: color var(--gt-transition-fast);
+}
+
+.gt-tab-trigger:hover {
+  color: var(--gt-color-text-primary);
+}
+
+.gt-tab-trigger--active {
+  color: var(--gt-color-text-primary);
+}
+
+.gt-tab-trigger--active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--gt-color-primary);
+}
+
+.gt-tab-trigger:focus-visible {
+  outline: none;
+  color: var(--gt-color-text-primary);
+}
+
+
+/* 10. DROPDOWN */
+.gt-dropdown-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.gt-dropdown-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: var(--gt-space-1);
+  min-width: 180px;
+  background-color: var(--gt-color-surface);
+  border: var(--gt-border);
+  border-radius: var(--gt-radius-md);
+  box-shadow: var(--gt-shadow-lg);
+  z-index: 100;
+  padding: var(--gt-space-1) 0;
+  display: flex;
+  flex-direction: column;
+  animation: gt-dropdown-fade 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes gt-dropdown-fade {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.gt-dropdown-item {
+  padding: var(--gt-space-2) var(--gt-space-4);
+  font-size: var(--gt-text-sm);
+  color: var(--gt-color-text-primary);
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--gt-space-2);
+  transition: background-color var(--gt-transition-fast);
+  width: 100%;
+}
+
+.gt-dropdown-item:hover {
+  background-color: var(--gt-color-secondary);
+}
+
+.gt-dropdown-item--danger {
+  color: var(--gt-color-danger);
+}
+.gt-dropdown-item--danger:hover {
+  background-color: var(--gt-color-danger-bg);
+}
+
+.gt-dropdown-divider {
+  height: 1px;
+  background-color: var(--gt-color-border);
+  margin: var(--gt-space-1) 0;
+}
+
+
+/* 11. MODAL */
+.gt-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(24, 24, 27, 0.4);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--gt-space-4);
+}
+
+.gt-modal {
+  background-color: var(--gt-color-surface);
+  border: var(--gt-border);
+  border-radius: var(--gt-radius-lg);
+  box-shadow: var(--gt-shadow-overlay);
+  width: 100%;
+  max-width: 500px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: gt-modal-scale 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes gt-modal-scale {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.gt-modal-header {
+  padding: var(--gt-space-4) var(--gt-space-5);
+  border-bottom: var(--gt-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gt-modal-title {
+  font-family: var(--gt-font-display);
+  font-weight: var(--gt-weight-semibold);
+  font-size: var(--gt-text-lg);
+}
+
+.gt-modal-close {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--gt-color-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gt-space-1);
+  border-radius: var(--gt-radius-full);
+}
+.gt-modal-close:hover {
+  background-color: var(--gt-color-secondary);
+  color: var(--gt-color-text-primary);
+}
+
+.gt-modal-body {
+  padding: var(--gt-space-5);
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.gt-modal-footer {
+  padding: var(--gt-space-4) var(--gt-space-5);
+  border-top: var(--gt-border);
+  background-color: var(--gt-color-surface-hover);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gt-space-2);
+}
+
+
+/* 12. DRAWER */
+.gt-drawer-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(24, 24, 27, 0.3);
+  backdrop-filter: blur(2px);
+  z-index: 1000;
+}
+
+.gt-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--gt-color-surface);
+  box-shadow: var(--gt-shadow-overlay);
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  animation: gt-drawer-slide 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes gt-drawer-slide {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.gt-drawer-header {
+  padding: var(--gt-space-4) var(--gt-space-5);
+  border-bottom: var(--gt-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gt-drawer-body {
+  padding: var(--gt-space-5);
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+
+/* 13. TOOLTIP */
+.gt-tooltip-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.gt-tooltip-bubble {
+  position: absolute;
+  background-color: var(--gt-color-primary);
+  color: var(--gt-color-text-inverse);
+  padding: var(--gt-space-1) var(--gt-space-2);
+  border-radius: var(--gt-radius-sm);
+  font-size: var(--gt-text-xs);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1000;
+  box-shadow: var(--gt-shadow-md);
+  opacity: 0;
+  transition: opacity var(--gt-transition-fast);
+}
+
+.gt-tooltip-wrapper:hover .gt-tooltip-bubble {
+  opacity: 1;
+}
+
+.gt-tooltip--top {
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+}
+
+
+/* 14. BREADCRUMBS */
+.gt-breadcrumb-nav {
+  display: flex;
+  align-items: center;
+  font-size: var(--gt-text-xs);
+  color: var(--gt-color-text-secondary);
+}
+
+.gt-breadcrumb-list {
+  display: flex;
+  align-items: center;
+  gap: var(--gt-space-2);
+  list-style: none;
+}
+
+.gt-breadcrumb-item a {
+  color: var(--gt-color-text-secondary);
+  text-decoration: none;
+  transition: color var(--gt-transition-fast);
+}
+
+.gt-breadcrumb-item a:hover {
+  color: var(--gt-color-text-primary);
+}
+
+.gt-breadcrumb-separator {
+  color: var(--gt-color-text-muted);
+  user-select: none;
+}
+
+.gt-breadcrumb-item--active {
+  color: var(--gt-color-text-primary);
+  font-weight: var(--gt-weight-medium);
+}
+
+
+/* 15. PAGINATION */
+.gt-pagination-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--gt-space-3) 0;
+  width: 100%;
+}
+
+.gt-pagination-buttons {
+  display: flex;
+  gap: var(--gt-space-1);
+}
+
+.gt-pagination-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--gt-border);
+  background-color: var(--gt-color-surface);
+  border-radius: var(--gt-radius-md);
+  cursor: pointer;
+  font-size: var(--gt-text-sm);
+  transition: all var(--gt-transition-fast);
+}
+
+.gt-pagination-btn:hover:not(:disabled) {
+  background-color: var(--gt-color-secondary);
+  border-color: var(--gt-color-border-hover);
+}
+
+.gt-pagination-btn--active {
+  background-color: var(--gt-color-primary) !important;
+  color: var(--gt-color-text-inverse) !important;
+  border-color: var(--gt-color-primary) !important;
+}
+
+.gt-pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+
+/* 16. DATEPICKER CALENDAR */
+.gt-datepicker-popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: var(--gt-space-1);
+  background-color: var(--gt-color-surface);
+  border: var(--gt-border);
+  border-radius: var(--gt-radius-md);
+  box-shadow: var(--gt-shadow-lg);
+  padding: var(--gt-space-3);
+  z-index: 100;
+  width: 280px;
+}
+
+.gt-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--gt-space-2);
+}
+
+.gt-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+}
+
+.gt-calendar-day-name {
+  font-size: var(--gt-text-xs);
+  color: var(--gt-color-text-secondary);
+  font-weight: var(--gt-weight-medium);
+  padding: var(--gt-space-1) 0;
+}
+
+.gt-calendar-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--gt-text-xs);
+  border-radius: var(--gt-radius-sm);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: background-color var(--gt-transition-fast);
+}
+
+.gt-calendar-day:hover:not(:disabled):not(.gt-calendar-day--selected) {
+  background-color: var(--gt-color-secondary);
+}
+
+.gt-calendar-day--selected {
+  background-color: var(--gt-color-primary) !important;
+  color: var(--gt-color-text-inverse) !important;
+}
+
+.gt-calendar-day--muted {
+  color: var(--gt-color-text-muted);
+}
+
+.gt-calendar-day:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+
+/* 17. TOASTS */
+.gt-toast-container {
+  position: fixed;
+  top: var(--gt-space-4);
+  right: var(--gt-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gt-space-2);
+  z-index: 2000;
+  max-width: 360px;
+  width: 100%;
+}
+
+.gt-toast {
+  background-color: var(--gt-color-surface);
+  border: var(--gt-border);
+  border-radius: var(--gt-radius-md);
+  box-shadow: var(--gt-shadow-md);
+  padding: var(--gt-space-3) var(--gt-space-4);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gt-space-3);
+  animation: gt-toast-slide-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes gt-toast-slide-in {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.gt-toast-content {
+  flex-grow: 1;
+}
+
+.gt-toast-title {
+  font-size: var(--gt-text-sm);
+  font-weight: var(--gt-weight-semibold);
+}
+
+.gt-toast-desc {
+  font-size: var(--gt-text-xs);
+  color: var(--gt-color-text-secondary);
+  margin-top: 2px;
+}
+
+.gt-toast--success { border-left: 3px solid var(--gt-color-success); }
+.gt-toast--error { border-left: 3px solid var(--gt-color-danger); }
+.gt-toast--warning { border-left: 3px solid var(--gt-color-warning); }
+.gt-toast--info { border-left: 3px solid var(--gt-color-info); }
