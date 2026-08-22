@@ -4,13 +4,15 @@ import {
   getTripStops,
   updateTripStop,
   deleteTripStop,
+  reorderTripStops,
 } from '../controllers/tripStopController.js';
 import { protect } from '../middleware/authMiddleware.js';
 
-// Use mergeParams so we can access :tripId from the parent router
 const router = express.Router({ mergeParams: true });
 
 router.use(protect);
+
+router.post('/reorder', reorderTripStops);
 
 router.route('/')
   .post(addTripStop)
