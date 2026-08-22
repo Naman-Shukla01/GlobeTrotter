@@ -8,6 +8,7 @@ import activityRoutes from './activityRoutes.js';
 import publicRoutes from './publicRoutes.js';
 import userRoutes from './userRoutes.js';
 import dashboardRoutes from './dashboardRoutes.js';
+import adminRoutes from './adminRoutes.js';
 
 const router = express.Router();
 
@@ -19,6 +20,7 @@ router.use('/cities', cityRoutes);
 router.use('/stops/:stopId/activities', tripActivityRoutes);
 router.use('/activities', activityRoutes);
 router.use('/public', publicRoutes);
+router.use('/admin', adminRoutes);
 
 router.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', message: 'GlobeTrotter API is running' });
