@@ -47,6 +47,7 @@ const SharedTripPage     = lazy(() => Promise.resolve({ default: makePlaceholder
 const LoginPage          = lazy(() => import('../pages/AuthPages.jsx').then(m => ({ default: m.LoginPage })));
 const SignupPage         = lazy(() => import('../pages/AuthPages.jsx').then(m => ({ default: m.SignupPage })));
 const ForgotPasswordPage = lazy(() => import('../pages/AuthPages.jsx').then(m => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage  = lazy(() => import('../pages/AuthPages.jsx').then(m => ({ default: m.ResetPasswordPage })));
 const NotFoundPage       = lazy(() => Promise.resolve({ default: makePlaceholder(ProfileSkeleton, '404 - Page Not Found') }));
 
 const Fallback = () => (
@@ -65,6 +66,7 @@ export const router = createBrowserRouter([
       { path: '/login',           element: <S><LoginPage /></S> },
       { path: '/register',        element: <S><SignupPage /></S> },
       { path: '/forgot-password', element: <S><ForgotPasswordPage /></S> },
+      { path: '/reset-password',  element: <S><ResetPasswordPage /></S> },
     ],
   },
 

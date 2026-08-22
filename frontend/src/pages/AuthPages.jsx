@@ -1,53 +1,296 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { ArrowRight, Compass, Eye, EyeOff, KeyRound, Mail, ShieldCheck } from 'lucide-react';
-import { Button, Card, Input, useToast } from '../components/ui/index.js';
-import api from '../lib/api.js';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Compass, Eye, EyeOff } from 'lucide-react';
+import { Input, Button, ErrorState } from '@/components/ui';
+import { useLogin, useRegister, useForgotPassword, useResetPassword } from '@/hooks';
 
-const messageFor = (error) => error?.message || 'We could not complete that request. Please try again.';
+// --- Shared Header Component ---
+const AuthHeader = ({ title, subtitle }) => (
+  <div style={{ textAlign: 'center', marginBottom: 'var(--gt-space-8)' }}>
+    <div style={{ display: 'flex', justifyContent: 'center', color: 'var(--gt-color-primary)', marginBottom: 'var(--gt-space-4)' }}>
+      <Compass size={40} />
+    </div>
+    <h1 style={{ fontSize: 'var(--gt-text-2xl)', fontWeight: 'var(--gt-weight-bold)', color: 'var(--gt-color-text)' }}>
+      {title}
+    </h1>
+    <p style={{ color: 'var(--gt-color-text-secondary)', marginTop: 'var(--gt-space-2)' }}>
+      {subtitle}
+    </p>
+  </div>
+);
 
-function AuthFrame({ eyebrow, title, description, children }) {
-  return <main className="auth-page"><div className="auth-container"><Link className="auth-brand" to="/login" aria-label="GlobeTrotter home"><span className="auth-brand__mark">G</span><span>GlobeTrotter</span></Link><div className="auth-grid"><section className="auth-intro" aria-label="GlobeTrotter travel promise"><div className="auth-intro__icon"><Compass size={34} aria-hidden="true" /></div><span className="gt-eyebrow">Travel, thoughtfully</span><h1>Make room for the journey.</h1><p>Plan with clarity, discover with curiosity, and keep every meaningful detail close.</p><div className="auth-trust"><ShieldCheck size={16} aria-hidden="true" />Your plans stay private and yours</div></section><section className="auth-form-column"><div className="auth-heading"><span className="gt-eyebrow">{eyebrow}</span><h2>{title}</h2><p>{description}</p></div>{children}</section></div></div></main>;
-}
+// --- LoginPage ---
+export const LoginPage = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { mutate: login, isPending, error } = useLogin();
+  const [showPassword, setShowPassword] = useState(false);
 
-function PasswordInput({ label, error, register, name, rules, autoComplete, placeholder }) {
-  const [visible, setVisible] = useState(false);
-  return <Input label={label} type={visible ? 'text' : 'password'} autoComplete={autoComplete} placeholder={placeholder} error={error} iconRight={visible ? <EyeOff size={17} /> : <Eye size={17} />} onIconRightClick={() => setVisible((value) => !value)} {...register(name, rules)} />;
-}
+  const { register, handleSubmit, formState: { errors } } = useForm();
 
-function ServerError({ message }) { return message ? <p className="auth-server-error" role="alert">{message}</p> : null; }
+  const onSubmit = (data) => {
+    login(data, {
+      onSuccess: () => {
+        const from = location.state?.from?.pathname || '/dashboard';
+        navigate(from, { replace: true });
+      }
+    });
+  };
 
-function saveSession(session) {
-  const data = session?.data || session;
-  if (data?.token) localStorage.setItem('gt_token', data.token);
-  if (data) localStorage.setItem('gt_user', JSON.stringify(data));
-}
+  return (
+    <div>
+      <AuthHeader title="Welcome back" subtitle="Sign in to your account to continue" />
+      
+      {error && <ErrorState message={error.message} style={{ marginBottom: 'var(--gt-space-4)' }} />}
+      
+      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--gt-space-4)' }}>
+        <Input
+          label="Email address"
+          type="email"
+          placeholder="you@example.com"
+          error={errors.email?.message}
+          {...register('email', { 
+            required: 'Email is required',
+            pattern: { value: /^\S+@\S+$/i, message: 'Invalid email format' }
+          })}
+        />
+        
+        <div>
+          <Input
+            label="Password"
+            type={showPassword ? 'text' : 'password'}
+            placeholder="••••••••"
+            error={errors.password?.message}
+            iconRight={showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            onIconRightClick={() => setShowPassword(!showPassword)}
+            {...register('password', { required: 'Password is required' })}
+          />
+          <div style={{ textAlign: 'right', marginTop: 'var(--gt-space-2)' }}>
+            <Link to="/forgot-password" style={{ fontSize: 'var(--gt-text-sm)', color: 'var(--gt-color-primary)', textDecoration: 'none', fontWeight: 'var(--gt-weight-medium)' }}>
+              Forgot password?
+            </Link>
+          </div>
+        </div>
 
-export function LoginPage() {
-  const navigate = useNavigate(); const toast = useToast(); const [serverError, setServerError] = useState('');
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({ mode: 'onBlur' });
-  const submit = async (values) => { setServerError(''); try { const session = await api.post('/auth/login', values); saveSession(session); toast.showToast({ title: 'Welcome back', description: 'Your travel plans are ready.', variant: 'success' }); navigate('/dashboard'); } catch (error) { setServerError(messageFor(error)); } };
-  return <AuthFrame eyebrow="Welcome back" title="Sign in to your account" description="Pick up where you left off and keep your next journey moving."><Card className="auth-card"><Card.Body><form className="auth-form" onSubmit={handleSubmit(submit)} noValidate><Input label="Email" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email?.message} {...register('email', { required: 'Email is required', pattern: { value: /\S+@\S+\.\S+/, message: 'Enter a valid email address' } })} /><PasswordInput label="Password" autoComplete="current-password" placeholder="Enter your password" error={errors.password?.message} register={register} name="password" rules={{ required: 'Password is required' }} /><div className="auth-form__meta"><Link to="/forgot-password">Forgot password?</Link></div><ServerError message={serverError} /><Button type="submit" fullWidth size="lg" loading={isSubmitting}>Sign in <ArrowRight size={17} aria-hidden="true" /></Button></form></Card.Body><Card.Footer><p className="auth-switch">New to GlobeTrotter? <Link to="/signup">Create an account</Link></p></Card.Footer></Card></AuthFrame>;
-}
+        <Button type="submit" variant="primary" loading={isPending} style={{ marginTop: 'var(--gt-space-2)', width: '100%' }}>
+          Sign in
+        </Button>
+      </form>
 
-export function SignupPage() {
-  const navigate = useNavigate(); const toast = useToast(); const [serverError, setServerError] = useState('');
-  const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm({ mode: 'onBlur' });
-  const submit = async ({ name, email, password }) => { setServerError(''); try { const session = await api.post('/auth/register', { name, email, password }); saveSession(session); toast.showToast({ title: 'Account created', description: 'Welcome to GlobeTrotter.', variant: 'success' }); navigate('/dashboard'); } catch (error) { setServerError(messageFor(error)); } };
-  return <AuthFrame eyebrow="Get started" title="Create your account" description="A calmer way to turn places you dream about into trips you can actually take."><Card className="auth-card"><Card.Body><form className="auth-form" onSubmit={handleSubmit(submit)} noValidate><Input label="Name" autoComplete="name" placeholder="Your name" error={errors.name?.message} {...register('name', { required: 'Name is required', minLength: { value: 2, message: 'Enter at least 2 characters' } })} /><Input label="Email" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email?.message} {...register('email', { required: 'Email is required', pattern: { value: /\S+@\S+\.\S+/, message: 'Enter a valid email address' } })} /><PasswordInput label="Password" autoComplete="new-password" placeholder="At least 8 characters" error={errors.password?.message} register={register} name="password" rules={{ required: 'Password is required', minLength: { value: 8, message: 'Use at least 8 characters' } }} /><PasswordInput label="Confirm password" autoComplete="new-password" placeholder="Repeat your password" error={errors.confirmPassword?.message} register={register} name="confirmPassword" rules={{ required: 'Please confirm your password', validate: (value) => value === watch('password') || 'Passwords do not match' }} /><ServerError message={serverError} /><Button type="submit" fullWidth size="lg" loading={isSubmitting}>Create account <ArrowRight size={17} aria-hidden="true" /></Button></form></Card.Body><Card.Footer><p className="auth-switch">Already have an account? <Link to="/login">Sign in</Link></p></Card.Footer></Card></AuthFrame>;
-}
+      <p style={{ textAlign: 'center', marginTop: 'var(--gt-space-6)', fontSize: 'var(--gt-text-sm)', color: 'var(--gt-color-text-secondary)' }}>
+        Don't have an account?{' '}
+        <Link to="/register" style={{ color: 'var(--gt-color-primary)', textDecoration: 'none', fontWeight: 'var(--gt-weight-medium)' }}>
+          Sign up
+        </Link>
+      </p>
+    </div>
+  );
+};
 
-export function ForgotPasswordPage() {
-  const toast = useToast(); const [serverError, setServerError] = useState(''); const [resetToken, setResetToken] = useState('');
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({ mode: 'onBlur' });
-  const submit = async ({ email }) => { setServerError(''); try { const response = await api.post('/auth/forgot-password', { email }); const token = response?.resetToken || response?.data?.resetToken; setResetToken(token || ''); toast.showToast({ title: 'Reset request received', description: 'Follow the instructions to choose a new password.', variant: 'success' }); } catch (error) { setServerError(messageFor(error)); } };
-  return <AuthFrame eyebrow="Account recovery" title="Reset your password" description="Enter your email and we’ll help you get back into your travel plans."><Card className="auth-card"><Card.Body>{resetToken ? <div className="auth-success" role="status"><KeyRound size={24} /><h3>Reset request received</h3><p>For this development environment, your reset token is ready.</p><Link className="gt-btn gt-btn--primary gt-btn--md" to={`/reset-password?token=${encodeURIComponent(resetToken)}`}>Continue <ArrowRight size={17} /></Link></div> : <form className="auth-form" onSubmit={handleSubmit(submit)} noValidate><Input label="Email" type="email" autoComplete="email" placeholder="you@example.com" error={errors.email?.message} {...register('email', { required: 'Email is required', pattern: { value: /\S+@\S+\.\S+/, message: 'Enter a valid email address' } })} /><ServerError message={serverError} /><Button type="submit" fullWidth size="lg" loading={isSubmitting}>Send reset instructions <Mail size={17} aria-hidden="true" /></Button></form>}</Card.Body><Card.Footer><p className="auth-switch"><Link to="/login">Back to sign in</Link></p></Card.Footer></Card></AuthFrame>;
-}
+// --- SignupPage ---
+export const SignupPage = () => {
+  const navigate = useNavigate();
+  const { mutate: registerUser, isPending, error } = useRegister();
+  const [showPassword, setShowPassword] = useState(false);
 
-export function ResetPasswordPage() {
-  const [params] = useSearchParams(); const navigate = useNavigate(); const toast = useToast(); const [serverError, setServerError] = useState(''); const [done, setDone] = useState(false);
-  const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm({ defaultValues: { resetToken: params.get('token') || '' }, mode: 'onBlur' });
-  const submit = async ({ resetToken, password }) => { setServerError(''); try { await api.post('/auth/reset-password', { resetToken, newPassword: password }); setDone(true); toast.showToast({ title: 'Password updated', description: 'You can now sign in with your new password.', variant: 'success' }); window.setTimeout(() => navigate('/login'), 900); } catch (error) { setServerError(messageFor(error)); } };
-  return <AuthFrame eyebrow="New credentials" title="Choose a new password" description="Create a strong password so your next adventure stays in your hands."><Card className="auth-card"><Card.Body>{done ? <div className="auth-success" role="status"><ShieldCheck size={24} /><h3>Password updated</h3><p>Taking you back to sign in…</p></div> : <form className="auth-form" onSubmit={handleSubmit(submit)} noValidate><Input label="Reset token" placeholder="Paste your reset token" error={errors.resetToken?.message} {...register('resetToken', { required: 'Reset token is required' })} /><PasswordInput label="New password" autoComplete="new-password" placeholder="At least 8 characters" error={errors.password?.message} register={register} name="password" rules={{ required: 'Password is required', minLength: { value: 8, message: 'Use at least 8 characters' } }} /><PasswordInput label="Confirm password" autoComplete="new-password" placeholder="Repeat your password" error={errors.confirmPassword?.message} register={register} name="confirmPassword" rules={{ required: 'Please confirm your password', validate: (value) => value === watch('password') || 'Passwords do not match' }} /><ServerError message={serverError} /><Button type="submit" fullWidth size="lg" loading={isSubmitting}>Update password <ArrowRight size={17} aria-hidden="true" /></Button></form>}</Card.Body><Card.Footer><p className="auth-switch"><Link to="/login">Back to sign in</Link></p></Card.Footer></Card></AuthFrame>;
-}
+  const { register, handleSubmit, watch, formState: { errors } } = useForm();
+  
+  const onSubmit = (data) => {
+    // Only send name, email, password to backend
+    const { name, email, password } = data;
+    registerUser({ name, email, password }, {
+      onSuccess: () => navigate('/dashboard')
+    });
+  };
+
+  const passwordValue = watch('password');
+
+  return (
+    <div>
+      <AuthHeader title="Create an account" subtitle="Start planning your next adventure" />
+      
+      {error && <ErrorState message={error.message} style={{ marginBottom: 'var(--gt-space-4)' }} />}
+      
+      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--gt-space-4)' }}>
+        <Input
+          label="Full name"
+          type="text"
+          placeholder="Jane Doe"
+          error={errors.name?.message}
+          {...register('name', { required: 'Name is required' })}
+        />
+
+        <Input
+          label="Email address"
+          type="email"
+          placeholder="you@example.com"
+          error={errors.email?.message}
+          {...register('email', { 
+            required: 'Email is required',
+            pattern: { value: /^\S+@\S+$/i, message: 'Invalid email format' }
+          })}
+        />
+        
+        <Input
+          label="Password"
+          type={showPassword ? 'text' : 'password'}
+          placeholder="••••••••"
+          error={errors.password?.message}
+          iconRight={showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+          onIconRightClick={() => setShowPassword(!showPassword)}
+          {...register('password', { 
+            required: 'Password is required',
+            minLength: { value: 8, message: 'Password must be at least 8 characters' }
+          })}
+        />
+
+        <Input
+          label="Confirm Password"
+          type={showPassword ? 'text' : 'password'}
+          placeholder="••••••••"
+          error={errors.confirmPassword?.message}
+          {...register('confirmPassword', { 
+            required: 'Please confirm your password',
+            validate: value => value === passwordValue || 'Passwords do not match'
+          })}
+        />
+
+        <Button type="submit" variant="primary" loading={isPending} style={{ marginTop: 'var(--gt-space-2)', width: '100%' }}>
+          Create account
+        </Button>
+      </form>
+
+      <p style={{ textAlign: 'center', marginTop: 'var(--gt-space-6)', fontSize: 'var(--gt-text-sm)', color: 'var(--gt-color-text-secondary)' }}>
+        Already have an account?{' '}
+        <Link to="/login" style={{ color: 'var(--gt-color-primary)', textDecoration: 'none', fontWeight: 'var(--gt-weight-medium)' }}>
+          Sign in
+        </Link>
+      </p>
+    </div>
+  );
+};
+
+// --- ForgotPasswordPage ---
+export const ForgotPasswordPage = () => {
+  const { mutate: forgotPassword, isPending, error, isSuccess } = useForgotPassword();
+  const { register, handleSubmit, formState: { errors } } = useForm();
+
+  const onSubmit = (data) => {
+    forgotPassword(data.email);
+  };
+
+  return (
+    <div>
+      <AuthHeader title="Reset password" subtitle="We'll send you instructions to reset your password" />
+      
+      {error && <ErrorState message={error.message} style={{ marginBottom: 'var(--gt-space-4)' }} />}
+      
+      {isSuccess ? (
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ backgroundColor: 'var(--gt-color-success-bg)', color: 'var(--gt-color-success)', padding: 'var(--gt-space-4)', borderRadius: 'var(--gt-radius-md)', marginBottom: 'var(--gt-space-6)' }}>
+            Check your email for a reset link.
+          </div>
+          <Link to="/login">
+            <Button variant="outline" style={{ width: '100%' }}>Return to login</Button>
+          </Link>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--gt-space-4)' }}>
+          <Input
+            label="Email address"
+            type="email"
+            placeholder="you@example.com"
+            error={errors.email?.message}
+            {...register('email', { 
+              required: 'Email is required',
+              pattern: { value: /^\S+@\S+$/i, message: 'Invalid email format' }
+            })}
+          />
+          
+          <Button type="submit" variant="primary" loading={isPending} style={{ marginTop: 'var(--gt-space-2)', width: '100%' }}>
+            Send reset instructions
+          </Button>
+          
+          <div style={{ textAlign: 'center', marginTop: 'var(--gt-space-4)' }}>
+            <Link to="/login" style={{ fontSize: 'var(--gt-text-sm)', color: 'var(--gt-color-text-secondary)', textDecoration: 'none' }}>
+              Back to sign in
+            </Link>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+};
+
+// --- ResetPasswordPage ---
+export const ResetPasswordPage = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { mutate: resetPassword, isPending, error } = useResetPassword();
+  const [showPassword, setShowPassword] = useState(false);
+
+  const { register, handleSubmit, watch, formState: { errors } } = useForm();
+  
+  // Extract token from query params
+  const searchParams = new URLSearchParams(location.search);
+  const token = searchParams.get('token');
+
+  const onSubmit = (data) => {
+    if (!token) return;
+    resetPassword({ token, password: data.password }, {
+      onSuccess: () => navigate('/login', { state: { resetSuccess: true } })
+    });
+  };
+
+  const passwordValue = watch('password');
+
+  if (!token) {
+    return (
+      <div>
+        <AuthHeader title="Invalid Link" subtitle="This password reset link is invalid or has expired." />
+        <Link to="/forgot-password">
+          <Button variant="primary" style={{ width: '100%' }}>Request a new link</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <AuthHeader title="Set new password" subtitle="Choose a strong password for your account" />
+      
+      {error && <ErrorState message={error.message} style={{ marginBottom: 'var(--gt-space-4)' }} />}
+      
+      <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--gt-space-4)' }}>
+        <Input
+          label="New Password"
+          type={showPassword ? 'text' : 'password'}
+          placeholder="••••••••"
+          error={errors.password?.message}
+          iconRight={showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+          onIconRightClick={() => setShowPassword(!showPassword)}
+          {...register('password', { 
+            required: 'Password is required',
+            minLength: { value: 8, message: 'Password must be at least 8 characters' }
+          })}
+        />
+
+        <Input
+          label="Confirm New Password"
+          type={showPassword ? 'text' : 'password'}
+          placeholder="••••••••"
+          error={errors.confirmPassword?.message}
+          {...register('confirmPassword', { 
+            required: 'Please confirm your password',
+            validate: value => value === passwordValue || 'Passwords do not match'
+          })}
+        />
+        
+        <Button type="submit" variant="primary" loading={isPending} style={{ marginTop: 'var(--gt-space-2)', width: '100%' }}>
+          Update password
+        </Button>
+      </form>
+    </div>
+  );
+};
