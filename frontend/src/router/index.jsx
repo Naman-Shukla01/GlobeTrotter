@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { ProtectedRoute, GuestRoute } from './guards.jsx';
+import { AppLayout, AuthLayout, PageContainer } from '@/components/layout';
 import {
   DashboardSkeleton,
   ProfileSkeleton,
@@ -9,12 +10,11 @@ import {
 } from '@/components/ui';
 
 /**
- * Page placeholder factory — renders the appropriate skeleton while the real
- * page is being built in later frontend phases.
+ * Page placeholder factory
  */
 const makePlaceholder = (Skeleton, label) => {
   const Page = () => (
-    <div style={{ padding: 'var(--gt-space-8)' }}>
+    <PageContainer>
       <Skeleton />
       <p style={{
         marginTop: 'var(--gt-space-6)',
@@ -24,55 +24,77 @@ const makePlaceholder = (Skeleton, label) => {
       }}>
         <strong>{label}</strong> — page coming in the next sprint
       </p>
-    </div>
+    </PageContainer>
   );
   Page.displayName = label;
   return Page;
 };
 
 // ── Lazy page modules ────────────────────────────────────────────────────────
-// Showroom is the current App.jsx; real pages replace these placeholders.
 const ShowroomPage       = lazy(() => import('../ShowroomApp.jsx'));
 const DashboardPage      = lazy(() => import('../pages/DashboardPage.jsx'));
 const TripsPage          = lazy(() => Promise.resolve({ default: makePlaceholder(SearchResultsSkeleton, 'My Trips') }));
-const TripDetailPage     = lazy(() => Promise.resolve({ default: makePlaceholder(ItinerarySkeleton, 'Trip Detail') }));
-const CitiesPage         = lazy(() => Promise.resolve({ default: makePlaceholder(SearchResultsSkeleton, 'Discover Cities') }));
-const ProfilePage        = lazy(() => Promise.resolve({ default: makePlaceholder(ProfileSkeleton, 'Profile') }));
-const SharedTripPage     = lazy(() => Promise.resolve({ default: makePlaceholder(ItinerarySkeleton, 'Shared Itinerary') }));
-const LoginPage          = lazy(() => Promise.resolve({ default: makePlaceholder(ProfileSkeleton, 'Login') }));
-const RegisterPage       = lazy(() => Promise.resolve({ default: makePlaceholder(ProfileSkeleton, 'Register') }));
-const ForgotPasswordPage = lazy(() => Promise.resolve({ default: makePlaceholder(ProfileSkeleton, 'Forgot Password') }));
+const CreateTripPage     = lazy(() => Promise.resolve({ default: makePlaceholder(ProfileSkeleton, 'Create Trip') }));
+const TripDetailPage     = lazy(() => Promise.resolve({ default: makePlaceholder(ItinerarySkeleton, 'Itinerary View') }));
+const TripBuilderPage    = lazy(() => Promise.resolve({ default: makePlaceholder(ItinerarySkeleton, 'Itinerary Builder') }));
+const TripBudgetPage     = lazy(() => Promise.resolve({ default: makePlaceholder(DashboardSkeleton, 'Budget') }));
+const TripCalendarPage   = lazy(() => Promise.resolve({ default: makePlaceholder(DashboardSkeleton, 'Calendar / Timeline') }));
+const CitiesPage         = lazy(() => Promise.resolve({ default: makePlaceholder(SearchResultsSkeleton, 'City Search') }));
+const ActivitiesPage     = lazy(() => Promise.resolve({ default: makePlaceholder(SearchResultsSkeleton, 'Activity Search') }));
+const ProfilePage        = lazy(() => Promise.resolve({ default: makePlaceholder(ProfileSkeleton, 'Profile / Settings') }));
+const AdminPage          = lazy(() => Promise.resolve({ default: makePlaceholder(DashboardSkeleton, 'Admin Dashboard') }));
+const SharedTripPage     = lazy(() => Promise.resolve({ default: makePlaceholder(ItinerarySkeleton, 'Public Itinerary') }));
+const LoginPage          = lazy(() => import('../pages/AuthPages.jsx').then(m => ({ default: m.LoginPage })));
+const SignupPage         = lazy(() => import('../pages/AuthPages.jsx').then(m => ({ default: m.SignupPage })));
+const ForgotPasswordPage = lazy(() => import('../pages/AuthPages.jsx').then(m => ({ default: m.ForgotPasswordPage })));
+const NotFoundPage       = lazy(() => Promise.resolve({ default: makePlaceholder(ProfileSkeleton, '404 - Page Not Found') }));
 
 const Fallback = () => (
-  <div style={{ padding: 'var(--gt-space-8)' }}>
+  <PageContainer>
     <DashboardSkeleton />
-  </div>
+  </PageContainer>
 );
 
 const S = ({ children }) => <Suspense fallback={<Fallback />}>{children}</Suspense>;
 
 export const router = createBrowserRouter([
-  // ── Guest-only (redirect to /dashboard if already authenticated) ──────────
-  { path: '/login',           element: <GuestRoute><S><LoginPage /></S></GuestRoute> },
-  { path: '/register',        element: <GuestRoute><S><RegisterPage /></S></GuestRoute> },
-  { path: '/forgot-password', element: <GuestRoute><S><ForgotPasswordPage /></S></GuestRoute> },
+  // ── Guest-only routes with AuthLayout ──────────────────────────────────────
+  {
+    element: <GuestRoute><AuthLayout /></GuestRoute>,
+    children: [
+      { path: '/login',           element: <S><LoginPage /></S> },
+      { path: '/register',        element: <S><SignupPage /></S> },
+      { path: '/forgot-password', element: <S><ForgotPasswordPage /></S> },
+    ],
+  },
 
-  // ── Public ───────────────────────────────────────────────────────────────
+  // ── Public routes ────────────────────────────────────────────────────────
   { path: '/shared/:shareToken', element: <S><SharedTripPage /></S> },
-
-  // ── Dev showroom (design system) — accessible without auth ───────────────
+  
+  // ── Dev showroom ─────────────────────────────────────────────────────────
   { path: '/showroom', element: <S><ShowroomPage /></S> },
 
-  // ── Protected ─────────────────────────────────────────────────────────────
-  { path: '/dashboard',       element: <ProtectedRoute><S><DashboardPage /></S></ProtectedRoute> },
-  { path: '/trips',           element: <ProtectedRoute><S><TripsPage /></S></ProtectedRoute> },
-  { path: '/trips/:tripId',   element: <ProtectedRoute><S><TripDetailPage /></S></ProtectedRoute> },
-  { path: '/cities',          element: <ProtectedRoute><S><CitiesPage /></S></ProtectedRoute> },
-  { path: '/profile',         element: <ProtectedRoute><S><ProfilePage /></S></ProtectedRoute> },
+  // ── Protected routes with AppLayout ───────────────────────────────────────
+  {
+    element: <ProtectedRoute><AppLayout /></ProtectedRoute>,
+    children: [
+      { path: '/dashboard',             element: <S><DashboardPage /></S> },
+      { path: '/trips',                 element: <S><TripsPage /></S> },
+      { path: '/trips/new',             element: <S><CreateTripPage /></S> },
+      { path: '/trips/:tripId',         element: <S><TripDetailPage /></S> },
+      { path: '/trips/:tripId/build',   element: <S><TripBuilderPage /></S> },
+      { path: '/trips/:tripId/budget',  element: <S><TripBudgetPage /></S> },
+      { path: '/trips/:tripId/calendar',element: <S><TripCalendarPage /></S> },
+      { path: '/cities',                element: <S><CitiesPage /></S> },
+      { path: '/activities',            element: <S><ActivitiesPage /></S> },
+      { path: '/profile',               element: <S><ProfilePage /></S> },
+      { path: '/admin',                 element: <S><AdminPage /></S> },
+    ],
+  },
 
   // ── Fallbacks ─────────────────────────────────────────────────────────────
-  { path: '/',  element: <Navigate to="/showroom" replace /> },
-  { path: '*',  element: <Navigate to="/showroom" replace /> },
+  { path: '/',  element: <Navigate to="/dashboard" replace /> },
+  { path: '*',  element: <S><NotFoundPage /></S> },
 ]);
 
 export default router;

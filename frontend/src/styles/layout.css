@@ -1,0 +1,205 @@
+/* Layout Styles */
+.gt-app-layout {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background-color: var(--gt-color-bg);
+  color: var(--gt-color-text);
+}
+
+.gt-sidebar {
+  width: 260px;
+  height: 100vh;
+  background-color: var(--gt-color-surface);
+  border-right: 1px solid var(--gt-color-border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+  z-index: 40;
+}
+
+.gt-sidebar-header {
+  padding: var(--gt-space-6);
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--gt-color-border-light);
+}
+
+.gt-sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--gt-space-4) var(--gt-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gt-space-1);
+}
+
+.gt-sidebar-footer {
+  padding: var(--gt-space-4);
+  border-top: 1px solid var(--gt-color-border-light);
+}
+
+.gt-nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--gt-space-3);
+  padding: var(--gt-space-3) var(--gt-space-4);
+  border-radius: var(--gt-radius-md);
+  color: var(--gt-color-text-secondary);
+  text-decoration: none;
+  font-weight: var(--gt-weight-medium);
+  transition: all 0.2s;
+}
+
+.gt-nav-link:hover {
+  background-color: var(--gt-color-bg-hover);
+  color: var(--gt-color-text);
+}
+
+.gt-nav-link.active {
+  background-color: var(--gt-color-primary-light);
+  color: var(--gt-color-primary-dark);
+}
+
+.gt-nav-link.active svg {
+  color: var(--gt-color-primary);
+}
+
+.gt-main-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gt-navbar {
+  height: 64px;
+  background-color: var(--gt-color-surface);
+  border-bottom: 1px solid var(--gt-color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--gt-space-6);
+  flex-shrink: 0;
+  z-index: 30;
+}
+
+.gt-main-content {
+  flex: 1;
+  overflow-y: auto;
+  background-color: var(--gt-color-bg);
+}
+
+.gt-page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--gt-space-8) var(--gt-space-6);
+  width: 100%;
+}
+
+.gt-page-header {
+  margin-bottom: var(--gt-space-8);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.gt-page-title {
+  font-size: var(--gt-text-2xl);
+  font-weight: var(--gt-weight-bold);
+  color: var(--gt-color-text);
+  margin-bottom: var(--gt-space-2);
+}
+
+.gt-page-description {
+  color: var(--gt-color-text-secondary);
+  font-size: var(--gt-text-sm);
+}
+
+/* Mobile Nav (Bottom Bar) */
+.gt-mobile-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background-color: var(--gt-color-surface);
+  border-top: 1px solid var(--gt-color-border);
+  z-index: 50;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.gt-mobile-nav-items {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 100%;
+}
+
+.gt-mobile-nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gt-space-1);
+  color: var(--gt-color-text-secondary);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: var(--gt-weight-medium);
+  flex: 1;
+  height: 100%;
+}
+
+.gt-mobile-nav-link.active {
+  color: var(--gt-color-primary);
+}
+
+/* Auth Layout */
+.gt-auth-layout {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--gt-color-bg-secondary);
+  padding: var(--gt-space-6);
+}
+
+.gt-auth-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--gt-color-surface);
+  border-radius: var(--gt-radius-lg);
+  box-shadow: var(--gt-shadow-md);
+  padding: var(--gt-space-8);
+  border: 1px solid var(--gt-color-border-light);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .gt-sidebar {
+    position: fixed;
+    transform: translateX(-100%);
+  }
+  
+  .gt-sidebar.open {
+    transform: translateX(0);
+  }
+  
+  .gt-mobile-nav {
+    display: block;
+  }
+  
+  .gt-main-content {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+  
+  .gt-page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gt-space-4);
+  }
+}
