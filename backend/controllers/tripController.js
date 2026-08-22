@@ -141,7 +141,6 @@ export const updateTrip = async (req, res, next) => {
 export const deleteTrip = async (req, res, next) => {
   try {
     const tripId = req.params.id;
-
     const trip = await models.Trip.findByPk(tripId);
 
     if (!trip) {
@@ -156,6 +155,38 @@ export const deleteTrip = async (req, res, next) => {
     await trip.destroy();
 
     res.status(200).json({ success: true, message: 'Trip deleted successfully' });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Toggle public sharing for a trip
+// @route   POST /api/trips/:id/share
+// @access  Private
+export const toggleShare = async (req, res, next) => {
+  try {
+    const tripId = req.params.id;
+    const { isPublic } = req.body;
+
+    const trip = await models.Trip.findByPk(tripId);
+
+    if (!trip) {
+      return res.status(404).json({ success: false, message: 'Trip not found' });
+    }
+
+    if (trip.userId !== req.user.id) {
+      return res.status(403).json({ success: false, message: 'Not authorized to modify this trip' });
+    }
+
+    await trip.update({
+      isPublic: isPublic !== undefined ? isPublic : !trip.isPublic,
+    });
+
+    res.status(200).json({ 
+      success: true, 
+      message: trip.isPublic ? 'Trip is now public' : 'Trip is now private',
+      data: { isPublic: trip.isPublic, shareToken: trip.shareToken } 
+    });
   } catch (error) {
     next(error);
   }

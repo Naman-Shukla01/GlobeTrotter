@@ -5,6 +5,7 @@ import {
   getTripById,
   updateTrip,
   deleteTrip,
+  toggleShare,
 } from '../controllers/tripController.js';
 import { protect } from '../middleware/authMiddleware.js';
 import { getTripBudget, updateTripBudget } from '../controllers/budgetController.js';
@@ -31,5 +32,7 @@ router.route('/:id')
   .get(getTripById)
   .put(updateTrip)
   .delete(deleteTrip);
+
+router.post('/:id/share', toggleShare);
 
 export default router;
