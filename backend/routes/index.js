@@ -6,10 +6,14 @@ import cityRoutes from './cityRoutes.js';
 import tripActivityRoutes from './tripActivityRoutes.js';
 import activityRoutes from './activityRoutes.js';
 import publicRoutes from './publicRoutes.js';
+import userRoutes from './userRoutes.js';
+import dashboardRoutes from './dashboardRoutes.js';
 
 const router = express.Router();
 
 router.use('/auth', authRoutes);
+router.use('/users', userRoutes);
+router.use('/dashboard', dashboardRoutes);
 router.use('/trips', tripRoutes);
 router.use('/cities', cityRoutes);
 router.use('/stops/:stopId/activities', tripActivityRoutes);
