@@ -1,12 +1,15 @@
 import pkg from 'pg';
 const { Client } = pkg;
 
+import dotenv from 'dotenv';
+dotenv.config();
+
 const client = new Client({
-  user: 'postgres',
-  password: '', // assuming no password, or user must change .env
-  host: 'localhost',
-  port: 5432,
-  database: 'postgres', // connect to default db
+  user: process.env.DB_USER || 'postgres',
+  password: process.env.DB_PASSWORD || 'postgres',
+  host: process.env.DB_HOST || 'localhost',
+  port: parseInt(process.env.DB_PORT || '5432'),
+  database: 'postgres',
 });
 
 async function createDatabase() {
