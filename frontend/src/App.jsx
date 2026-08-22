@@ -17,12 +17,39 @@ import { Pagination } from './components/ui/Pagination.jsx';
 import { DatePicker } from './components/ui/DatePicker.jsx';
 import { ToastProvider, useToast } from './components/ui/ToastContext.jsx';
 import { ConfirmationDialog } from './components/ui/ConfirmationDialog.jsx';
-import { MapPin, Plane, Settings, LogOut, Info } from 'lucide-react';
+import { EmptyState } from './components/ui/EmptyState.jsx';
+import { ErrorState } from './components/ui/ErrorState.jsx';
+import { DemoForm } from './components/ui/DemoForm.jsx';
+import {
+  CardSkeleton,
+  ListSkeleton,
+  ItinerarySkeleton,
+  DashboardSkeleton,
+  ProfileSkeleton,
+  ChartSkeleton,
+  SearchResultsSkeleton
+} from './components/ui/SkeletonLayouts.jsx';
+import {
+  MapPin,
+  Plane,
+  Settings,
+  LogOut,
+  Info,
+  FolderOpen,
+  WifiOff,
+  Trash2,
+  UserX,
+  Map,
+  Compass
+} from 'lucide-react';
 
 function ShowcaseContent() {
   const { showToast } = useToast();
 
-  // State managers for showcase
+  // Active showcase tab
+  const [activeViewTab, setActiveViewTab] = useState('primitives');
+
+  // Primitives State
   const [searchVal, setSearchVal] = useState('');
   const [searchLoading, setSearchLoading] = useState(false);
   const [textInput, setTextInput] = useState('');
@@ -30,7 +57,13 @@ function ShowcaseContent() {
   const [currentPage, setCurrentPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
+  // UX Infrastructure States
+  const [activeSkeleton, setActiveSkeleton] = useState('dashboard');
+  const [isConfirmTripOpen, setIsConfirmTripOpen] = useState(false);
+  const [isConfirmActivityOpen, setIsConfirmActivityOpen] = useState(false);
+  const [isConfirmStopOpen, setIsConfirmStopOpen] = useState(false);
+  const [isConfirmAccountOpen, setIsConfirmAccountOpen] = useState(false);
   const [confirmLoading, setConfirmLoading] = useState(false);
 
   const handleSearchChange = (e) => {
@@ -39,26 +72,22 @@ function ShowcaseContent() {
     setTimeout(() => setSearchLoading(false), 800);
   };
 
-  const handleConfirmAction = () => {
+  // Generic simulated delete trigger helper
+  const triggerSimulatedAction = (confirmType, closeDialogFn) => {
     setConfirmLoading(true);
     setTimeout(() => {
       setConfirmLoading(false);
-      setIsConfirmOpen(false);
+      closeDialogFn(false);
       showToast({
-        title: 'Action confirmed',
-        description: 'The trip has been successfully canceled.',
+        title: 'Action Completed',
+        description: `Successfully processed deletion request: ${confirmType}.`,
         variant: 'success',
       });
     }, 1500);
   };
 
-  return (
-    <div style={{ paddingBottom: '100px' }}>
-      <header className="showcase-header">
-        <h1>GlobeTrotter Design System</h1>
-        <p>A library of 18 premium, minimal UI primitives for modern travel applications.</p>
-      </header>
-
+  const primitivesLayout = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--gt-space-10)' }}>
       {/* 1. BUTTONS */}
       <section className="showcase-section">
         <div className="showcase-section-header">
@@ -80,8 +109,7 @@ function ShowcaseContent() {
           <div className="showcase-row">
             <Button variant="primary" disabled>Disabled State</Button>
             <Button variant="primary" loading>Loading State</Button>
-            <Button variant="outline" iconLeft={<Plane size={14} />}>With Left Icon</Button>
-            <Button variant="primary" iconRight={<ChevronRightIcon />}>With Right Icon</Button>
+            <Button variant="outline" iconLeft={<Plane size={14} />}>Left Icon</Button>
           </div>
         </div>
       </section>
@@ -101,8 +129,8 @@ function ShowcaseContent() {
             />
             <Input 
               label="With Helper Text" 
-              placeholder="Enter your email" 
-              helperText="We'll never share your email address." 
+              placeholder="Enter email" 
+              helperText="We'll never share your email." 
             />
             <Input 
               label="Disabled State" 
@@ -126,7 +154,7 @@ function ShowcaseContent() {
         <div className="showcase-section-body">
           <div className="showcase-grid">
             <Select 
-              label="Destination Region"
+              label="Region"
               placeholder="Choose a region"
               options={[
                 { value: 'europe', label: 'Europe' },
@@ -135,13 +163,13 @@ function ShowcaseContent() {
               ]}
             />
             <Select 
-              label="Disabled Dropdown"
+              label="Disabled"
               disabled
               options={[{ value: '1', label: 'Option 1' }]}
             />
             <Select 
-              label="Error State Dropdown"
-              error="Please select a valid option."
+              label="Error State"
+              error="Please select an option."
               options={[{ value: '1', label: 'Option 1' }]}
             />
           </div>
@@ -154,12 +182,10 @@ function ShowcaseContent() {
           <h2 className="showcase-section-title">4. Textarea</h2>
         </div>
         <div className="showcase-section-body">
-          <div className="showcase-grid">
-            <Textarea 
-              label="Trip Description" 
-              placeholder="Tell us about your travel plans..." 
-            />
-          </div>
+          <Textarea 
+            label="Itinerary Notes" 
+            placeholder="Describe your travel preference details..." 
+          />
         </div>
       </section>
 
@@ -169,15 +195,13 @@ function ShowcaseContent() {
           <h2 className="showcase-section-title">5. Search Input</h2>
         </div>
         <div className="showcase-section-body">
-          <div className="showcase-grid">
-            <SearchInput 
-              value={searchVal}
-              onChange={handleSearchChange}
-              onClear={() => setSearchVal('')}
-              loading={searchLoading}
-              placeholder="Search cities or activities..."
-            />
-          </div>
+          <SearchInput 
+            value={searchVal}
+            onChange={handleSearchChange}
+            onClear={() => setSearchVal('')}
+            loading={searchLoading}
+            placeholder="Search destination cities..."
+          />
         </div>
       </section>
 
@@ -190,16 +214,16 @@ function ShowcaseContent() {
           <div className="showcase-grid">
             <Card hoverable>
               <Card.Header>
-                <h3 style={{ fontSize: 'var(--gt-text-md)', fontWeight: 'var(--gt-weight-semibold)' }}>Paris Exploration</h3>
-                <span style={{ fontSize: 'var(--gt-text-xs)', color: 'var(--gt-color-text-secondary)' }}>5 days • 2 travelers</span>
+                <h3 style={{ fontSize: 'var(--gt-text-md)', fontWeight: 'var(--gt-weight-semibold)' }}>Rome Gateway</h3>
+                <span style={{ fontSize: 'var(--gt-text-xs)', color: 'var(--gt-color-text-secondary)' }}>Historic Tour</span>
               </Card.Header>
               <Card.Body>
                 <p style={{ fontSize: 'var(--gt-text-sm)', color: 'var(--gt-color-text-secondary)' }}>
-                  Discover the charming cafes of Montmartre, view the Mona Lisa at the Louvre, and watch the Eiffel Tower sparkle.
+                  Explore the ancient monuments and exquisite gelato parlors of the Eternal City.
                 </p>
               </Card.Body>
               <Card.Footer>
-                <Button variant="ghost" size="sm" style={{ paddingLeft: 0 }}>View Itinerary</Button>
+                <Button variant="ghost" size="sm" style={{ paddingLeft: 0 }}>View Itinerary Details</Button>
               </Card.Footer>
             </Card>
           </div>
@@ -213,12 +237,12 @@ function ShowcaseContent() {
         </div>
         <div className="showcase-section-body">
           <div className="showcase-row">
-            <Badge variant="neutral">Default</Badge>
+            <Badge variant="neutral">Neutral</Badge>
             <Badge variant="primary">Primary</Badge>
             <Badge variant="success" showDot>Active</Badge>
             <Badge variant="warning" showDot>Pending</Badge>
-            <Badge variant="danger" showDot>Canceled</Badge>
-            <Badge variant="info">Info Badge</Badge>
+            <Badge variant="danger" showDot>Declined</Badge>
+            <Badge variant="info">Featured</Badge>
           </div>
         </div>
       </section>
@@ -233,7 +257,7 @@ function ShowcaseContent() {
             <Avatar src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" size="sm" />
             <Avatar src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" size="md" status="online" />
             <Avatar src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" size="lg" status="offline" />
-            <Avatar name="Sarah Jenkins" size="xl" />
+            <Avatar name="Explorer Doe" size="xl" />
           </div>
         </div>
       </section>
@@ -246,9 +270,8 @@ function ShowcaseContent() {
         <div className="showcase-section-body">
           <Tabs 
             tabs={[
-              { id: 'stops', label: 'Stops & Route', content: <div style={{ padding: 'var(--gt-space-2) 0' }}>Paris ➔ Rome ➔ Venice</div> },
-              { id: 'activities', label: 'Activities', content: <div style={{ padding: 'var(--gt-space-2) 0' }}>Eiffel Tower Tour, Museum entry</div> },
-              { id: 'budget', label: 'Budget Details', content: <div style={{ padding: 'var(--gt-space-2) 0' }}>Total Estimated Cost: $1,250</div> },
+              { id: '1', label: 'Tab Single One', content: <div>This is Tab Content One</div> },
+              { id: '2', label: 'Tab Single Two', content: <div>This is Tab Content Two</div> },
             ]}
           />
         </div>
@@ -260,74 +283,36 @@ function ShowcaseContent() {
           <h2 className="showcase-section-title">10. Dropdown</h2>
         </div>
         <div className="showcase-section-body">
-          <div className="showcase-row">
-            <Dropdown 
-              trigger={<Button variant="outline">Options Dropdown</Button>}
-              items={[
-                { label: 'View Profile', icon: <Avatar name="User" size="sm" />, onClick: () => showToast({ title: 'Profile clicked' }) },
-                { label: 'Trip Settings', icon: <Settings size={14} />, onClick: () => showToast({ title: 'Settings clicked' }) },
-                { divider: true },
-                { label: 'Sign Out', icon: <LogOut size={14} />, danger: true, onClick: () => showToast({ title: 'Signed out' }) },
-              ]}
-            />
-          </div>
+          <Dropdown 
+            trigger={<Button variant="outline">Settings Menu</Button>}
+            items={[
+              { label: 'Edit Profile', onClick: () => showToast({ title: 'Edit Profile clicked' }) },
+              { label: 'Notifications', onClick: () => showToast({ title: 'Notifications clicked' }) },
+              { divider: true },
+              { label: 'Log Out', danger: true, onClick: () => showToast({ title: 'Logout clicked' }) },
+            ]}
+          />
         </div>
       </section>
 
-      {/* 11 & 12. OVERLAYS (MODAL, DRAWER, DIALOG) */}
+      {/* 11 & 12. OVERLAYS */}
       <section className="showcase-section">
         <div className="showcase-section-header">
-          <h2 className="showcase-section-title">11, 12, 18. Overlay components (Modal, Drawer, ConfirmationDialog)</h2>
+          <h2 className="showcase-section-title">11, 12. Overlays</h2>
         </div>
         <div className="showcase-section-body">
           <div className="showcase-row">
-            <Button variant="outline" onClick={() => setIsModalOpen(true)}>Open Modal</Button>
-            <Button variant="outline" onClick={() => setIsDrawerOpen(true)}>Open Drawer</Button>
-            <Button variant="danger" onClick={() => setIsConfirmOpen(true)}>Open Confirmation Dialog</Button>
+            <Button variant="outline" onClick={() => setIsModalOpen(true)}>Open Modal Dialog</Button>
+            <Button variant="outline" onClick={() => setIsDrawerOpen(true)}>Open Right Drawer</Button>
           </div>
-
-          <Modal 
-            isOpen={isModalOpen} 
-            onClose={() => setIsModalOpen(false)} 
-            title="Edit Destination Info"
-            footer={
-              <>
-                <Button variant="secondary" onClick={() => setIsModalOpen(false)}>Cancel</Button>
-                <Button variant="primary" onClick={() => setIsModalOpen(false)}>Save Changes</Button>
-              </>
-            }
-          >
-            <Input label="City Title" defaultValue="Paris" />
-            <Input label="Country" defaultValue="France" />
+          
+          <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Sample Modal Dialog">
+            <p style={{ fontSize: 'var(--gt-text-sm)' }}>Standard modal context contents inside the dialogue box layout.</p>
           </Modal>
 
-          <Drawer 
-            isOpen={isDrawerOpen} 
-            onClose={() => setIsDrawerOpen(false)} 
-            title="Quick Preferences"
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--gt-space-4)' }}>
-              <Select 
-                label="Language Preference"
-                options={[
-                  { value: 'en', label: 'English' },
-                  { value: 'fr', label: 'Français' },
-                ]}
-              />
-              <Input label="Maximum Daily Budget" placeholder="$200" />
-            </div>
+          <Drawer isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} title="Trip Menu options">
+            <p style={{ fontSize: 'var(--gt-text-sm)' }}>Navigation and quick settings panel slides from the right side.</p>
           </Drawer>
-
-          <ConfirmationDialog 
-            isOpen={isConfirmOpen}
-            onClose={() => setIsConfirmOpen(false)}
-            onConfirm={handleConfirmAction}
-            title="Cancel Planned Trip"
-            message="Are you sure you want to cancel your upcoming trip to Paris? This action cannot be undone."
-            confirmText="Yes, Cancel Trip"
-            confirmVariant="danger"
-            loading={confirmLoading}
-          />
         </div>
       </section>
 
@@ -337,13 +322,9 @@ function ShowcaseContent() {
           <h2 className="showcase-section-title">13. Tooltip</h2>
         </div>
         <div className="showcase-section-body">
-          <div className="showcase-row">
-            <Tooltip content="Requires authentication to view full details" position="top">
-              <span style={{ cursor: 'help', display: 'inline-flex', alignItems: 'center', gap: '4px', textDecoration: 'underline dotted' }}>
-                <Info size={14} /> Shared Itinerary Info
-              </span>
-            </Tooltip>
-          </div>
+          <Tooltip content="Tooltip explanation details pop up over elements.">
+            <span style={{ textDecoration: 'underline dotted', cursor: 'help' }}>Hover me for hints</span>
+          </Tooltip>
         </div>
       </section>
 
@@ -355,9 +336,8 @@ function ShowcaseContent() {
         <div className="showcase-section-body">
           <Breadcrumb 
             items={[
-              { label: 'Home', href: '#' },
-              { label: 'Trips', href: '#' },
-              { label: 'Europe Summer Plan' },
+              { label: 'Trips list', href: '#' },
+              { label: 'Current Plan' },
             ]}
           />
         </div>
@@ -371,8 +351,8 @@ function ShowcaseContent() {
         <div className="showcase-section-body">
           <Pagination 
             currentPage={currentPage}
-            totalPages={5}
-            onPageChange={(page) => setCurrentPage(page)}
+            totalPages={4}
+            onPageChange={(p) => setCurrentPage(p)}
           />
         </div>
       </section>
@@ -383,40 +363,172 @@ function ShowcaseContent() {
           <h2 className="showcase-section-title">16. DatePicker</h2>
         </div>
         <div className="showcase-section-body">
-          <div className="showcase-grid">
-            <DatePicker 
-              label="Departure Date" 
-              value={dateVal} 
-              onChange={(date) => setDateVal(date)}
+          <DatePicker 
+            label="Trip Arrival Date" 
+            value={dateVal} 
+            onChange={(d) => setDateVal(d)}
+          />
+        </div>
+      </section>
+    </div>
+  );
+
+  const infrastructureLayout = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--gt-space-10)' }}>
+      {/* 1. SKELETON LAYOUTS */}
+      <section className="showcase-section">
+        <div className="showcase-section-header">
+          <h2 className="showcase-section-title">Loading Skeletons</h2>
+        </div>
+        <div className="showcase-section-body">
+          <div className="showcase-row" style={{ marginBottom: 'var(--gt-space-4)' }}>
+            <Button variant={activeSkeleton === 'dashboard' ? 'primary' : 'outline'} onClick={() => setActiveSkeleton('dashboard')}>Dashboard</Button>
+            <Button variant={activeSkeleton === 'itinerary' ? 'primary' : 'outline'} onClick={() => setActiveSkeleton('itinerary')}>Itinerary Timeline</Button>
+            <Button variant={activeSkeleton === 'profile' ? 'primary' : 'outline'} onClick={() => setActiveSkeleton('profile')}>Profile Form</Button>
+            <Button variant={activeSkeleton === 'chart' ? 'primary' : 'outline'} onClick={() => setActiveSkeleton('chart')}>Statistics Chart</Button>
+            <Button variant={activeSkeleton === 'search' ? 'primary' : 'outline'} onClick={() => setActiveSkeleton('search')}>Search Results</Button>
+          </div>
+          
+          <div style={{ border: 'var(--gt-border)', padding: 'var(--gt-space-5)', borderRadius: 'var(--gt-radius-md)', backgroundColor: '#faf9f6' }}>
+            {activeSkeleton === 'dashboard' && <DashboardSkeleton />}
+            {activeSkeleton === 'itinerary' && <ItinerarySkeleton />}
+            {activeSkeleton === 'profile' && <ProfileSkeleton />}
+            {activeSkeleton === 'chart' && <ChartSkeleton />}
+            {activeSkeleton === 'search' && <SearchResultsSkeleton />}
+          </div>
+        </div>
+      </section>
+
+      {/* 2. EMPTY STATES */}
+      <section className="showcase-section">
+        <div className="showcase-section-header">
+          <h2 className="showcase-section-title">Empty States</h2>
+        </div>
+        <div className="showcase-section-body">
+          <EmptyState 
+            icon={<FolderOpen size={48} />}
+            title="No travel itineraries found"
+            description="You haven't planned any trips yet. Create your first itinerary to start mapping your globetrotting adventures."
+            actionText="Plan a New Trip"
+            onActionClick={() => showToast({ title: 'Redirecting to planner...', variant: 'info' })}
+          />
+        </div>
+      </section>
+
+      {/* 3. ERROR STATES */}
+      <section className="showcase-section">
+        <div className="showcase-section-header">
+          <h2 className="showcase-section-title">Error States (Sanitized)</h2>
+        </div>
+        <div className="showcase-section-body">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--gt-space-4)' }}>
+            <ErrorState 
+              title="Failed to fetch cities list"
+              description="Our servers are currently undergoing maintenance. Your local database copy is preserved."
+              onRetry={() => showToast({ title: 'Retrying connection...', variant: 'info' })}
+            />
+            <ErrorState 
+              title="Database Exception Triggered"
+              error={new Error('SequelizeConnectionRefusedError: fatal query syntax constraints failed on line 10')}
+              description="A database anomaly was blocked. User details were sanitized."
+              onRetry={() => showToast({ title: 'Re-evaluating schemas...', variant: 'warning' })}
             />
           </div>
         </div>
       </section>
 
-      {/* 17. TOASTS */}
+      {/* 4. DESTRUCTIVE CONFIRMATIONS */}
       <section className="showcase-section">
         <div className="showcase-section-header">
-          <h2 className="showcase-section-title">17. Toast Notifications</h2>
+          <h2 className="showcase-section-title">Confirmation Dialogs (Destructive Actions)</h2>
         </div>
         <div className="showcase-section-body">
           <div className="showcase-row">
-            <Button variant="outline" onClick={() => showToast({ title: 'Info Notification', description: 'Your session expires in 10 minutes.', variant: 'info' })}>Info Toast</Button>
-            <Button variant="secondary" onClick={() => showToast({ title: 'Success', description: 'Destination saved to your list.', variant: 'success' })}>Success Toast</Button>
-            <Button variant="outline" onClick={() => showToast({ title: 'Warning', description: 'Daily budget limit has been reached.', variant: 'warning' })}>Warning Toast</Button>
-            <Button variant="danger" onClick={() => showToast({ title: 'System Error', description: 'Could not connect to travel service.', variant: 'danger' })}>Error Toast</Button>
+            <Button variant="danger" onClick={() => setIsConfirmTripOpen(true)}>Delete Trip</Button>
+            <Button variant="danger" onClick={() => setIsConfirmActivityOpen(true)}>Delete Activity</Button>
+            <Button variant="danger" onClick={() => setIsConfirmStopOpen(true)}>Remove Stop</Button>
+            <Button variant="danger" onClick={() => setIsConfirmAccountOpen(true)}>Delete Account</Button>
           </div>
+
+          <ConfirmationDialog
+            isOpen={isConfirmTripOpen}
+            onClose={() => setIsConfirmTripOpen(false)}
+            onConfirm={() => triggerSimulatedAction('Delete Trip', setIsConfirmTripOpen)}
+            title="Delete Travel Itinerary?"
+            message="Are you sure you want to permanently delete 'Europe Summer Plan 2026'? This action will erase all associated stops, budgets, and booked activities."
+            confirmText="Delete Itinerary"
+            confirmVariant="danger"
+            loading={confirmLoading}
+          />
+
+          <ConfirmationDialog
+            isOpen={isConfirmActivityOpen}
+            onClose={() => setIsConfirmActivityOpen(false)}
+            onConfirm={() => triggerSimulatedAction('Delete Activity', setIsConfirmActivityOpen)}
+            title="Delete Selected Activity?"
+            message="Are you sure you want to remove 'Eiffel Tower Guided Climb'? This will recalculate your daily itinerary stops and estimated trip budgets."
+            confirmText="Delete Activity"
+            confirmVariant="danger"
+            loading={confirmLoading}
+          />
+
+          <ConfirmationDialog
+            isOpen={isConfirmStopOpen}
+            onClose={() => setIsConfirmStopOpen(false)}
+            onConfirm={() => triggerSimulatedAction('Remove Stop', setIsConfirmStopOpen)}
+            title="Remove Travel Stop?"
+            message="Are you sure you want to remove the stop 'Rome, Italy'? Activities scheduled inside this stop will be deleted from your travel schedule."
+            confirmText="Remove Stop"
+            confirmVariant="danger"
+            loading={confirmLoading}
+          />
+
+          <ConfirmationDialog
+            isOpen={isConfirmAccountOpen}
+            onClose={() => setIsConfirmAccountOpen(false)}
+            onConfirm={() => triggerSimulatedAction('Delete Account', setIsConfirmAccountOpen)}
+            title="Delete GlobeTrotter Account?"
+            message="This action is irreversible. All your profile photos, planned itineraries, saved locations, and user settings will be completely deleted from our database server."
+            confirmText="Delete My Account"
+            confirmVariant="danger"
+            loading={confirmLoading}
+          />
+        </div>
+      </section>
+
+      {/* 5. FORMS VALIDATIONS */}
+      <section className="showcase-section">
+        <div className="showcase-section-header">
+          <h2 className="showcase-section-title">Forms Infrastructure (React Hook Form)</h2>
+        </div>
+        <div className="showcase-section-body" style={{ alignItems: 'center' }}>
+          <DemoForm />
         </div>
       </section>
     </div>
   );
-}
 
-// Simple Helper Component
-const ChevronRightIcon = () => (
-  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m9 18 6-6-6-6"/>
-  </svg>
-);
+  return (
+    <div style={{ paddingBottom: '100px' }}>
+      <header className="showcase-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+        <div>
+          <h1>GlobeTrotter Showroom</h1>
+          <p>Explore Visual Theme, Component Primitives, Skeletons, and Form Validations.</p>
+        </div>
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <Button variant={activeViewTab === 'primitives' ? 'primary' : 'outline'} onClick={() => setActiveViewTab('primitives')}>
+            <Compass size={16} /> UI Primitives
+          </Button>
+          <Button variant={activeViewTab === 'infrastructure' ? 'primary' : 'outline'} onClick={() => setActiveViewTab('infrastructure')}>
+            <Map size={16} /> UX Infrastructure
+          </Button>
+        </div>
+      </header>
+
+      {activeViewTab === 'primitives' ? primitivesLayout : infrastructureLayout}
+    </div>
+  );
+}
 
 export default function App() {
   return (

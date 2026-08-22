@@ -874,3 +874,127 @@
 .gt-toast--error { border-left: 3px solid var(--gt-color-danger); }
 .gt-toast--warning { border-left: 3px solid var(--gt-color-warning); }
 .gt-toast--info { border-left: 3px solid var(--gt-color-info); }
+
+/* 19. SKELETONS */
+.gt-skeleton {
+  background-color: var(--gt-color-surface-muted);
+  border-radius: var(--gt-radius-md);
+  position: relative;
+  overflow: hidden;
+  display: block;
+}
+
+.gt-skeleton::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.4) 20%,
+    rgba(255, 255, 255, 0.6) 60%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: gt-shimmer 1.8s infinite;
+}
+
+.gt-skeleton--circle {
+  border-radius: var(--gt-radius-full);
+}
+
+@keyframes gt-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Itinerary Timeline skeleton helper */
+.gt-itinerary-skeleton-line {
+  position: relative;
+  padding-left: var(--gt-space-8);
+}
+.gt-itinerary-skeleton-line::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 24px;
+  bottom: -24px;
+  width: 2px;
+  background-color: var(--gt-color-border);
+}
+.gt-itinerary-skeleton-line:last-child::before {
+  display: none;
+}
+
+/* 20. EMPTY STATES */
+.gt-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gt-space-12) var(--gt-space-6);
+  text-align: center;
+  border: 1px dashed var(--gt-color-border);
+  border-radius: var(--gt-radius-lg);
+  background-color: var(--gt-color-surface);
+  width: 100%;
+}
+
+.gt-empty-state-icon {
+  margin-bottom: var(--gt-space-4);
+  color: var(--gt-color-text-muted);
+}
+
+.gt-empty-state-title {
+  font-family: var(--gt-font-display);
+  font-size: var(--gt-text-md);
+  font-weight: var(--gt-weight-semibold);
+  margin-bottom: var(--gt-space-1);
+}
+
+.gt-empty-state-desc {
+  font-size: var(--gt-text-sm);
+  color: var(--gt-color-text-secondary);
+  margin-bottom: var(--gt-space-6);
+  max-width: 340px;
+  line-height: 1.4;
+}
+
+/* 21. ERROR STATES */
+.gt-error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gt-space-10) var(--gt-space-6);
+  text-align: center;
+  border: 1px solid var(--gt-color-danger-border);
+  border-radius: var(--gt-radius-lg);
+  background-color: var(--gt-color-danger-bg);
+  width: 100%;
+}
+
+.gt-error-state-icon {
+  margin-bottom: var(--gt-space-3);
+  color: var(--gt-color-danger);
+}
+
+.gt-error-state-title {
+  font-family: var(--gt-font-display);
+  font-size: var(--gt-text-md);
+  font-weight: var(--gt-weight-semibold);
+  color: #991b1b;
+  margin-bottom: var(--gt-space-1);
+}
+
+.gt-error-state-desc {
+  font-size: var(--gt-text-sm);
+  color: #b91c1c;
+  margin-bottom: var(--gt-space-5);
+  max-width: 320px;
+}
+

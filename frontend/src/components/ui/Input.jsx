@@ -1,6 +1,10 @@
-import React from 'react';
+import React, { useId } from 'react';
 
-export const Input = ({
+/**
+ * Input primitive. Forwards ref, fully compatible with react-hook-form's register.
+ * Uses React.useId() so each instance gets a stable, unique ID without random().
+ */
+export const Input = React.forwardRef(function Input({
   label,
   error,
   helperText,
@@ -12,8 +16,9 @@ export const Input = ({
   type = 'text',
   className = '',
   ...props
-}) => {
-  const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
+}, ref) {
+  const generatedId = useId();
+  const inputId = id || generatedId;
 
   return (
     <div className={`gt-form-group ${className}`}>
@@ -23,14 +28,17 @@ export const Input = ({
           <span className="gt-field-icon gt-field-icon--left">{iconLeft}</span>
         )}
         <input
+          ref={ref}
           id={inputId}
           type={type}
           disabled={disabled}
           className={`gt-input ${error ? 'gt-input--error' : ''} ${iconLeft ? 'gt-input-icon-left' : ''} ${iconRight ? 'gt-input-icon-right' : ''}`}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
           {...props}
         />
         {iconRight && (
-          <span 
+          <span
             className="gt-field-icon gt-field-icon--right"
             onClick={onIconRightClick}
             style={{ cursor: onIconRightClick ? 'pointer' : 'default' }}
@@ -39,10 +47,18 @@ export const Input = ({
           </span>
         )}
       </div>
-      {error && <span className="gt-error-text">{error}</span>}
-      {!error && helperText && <span className="gt-helper-text">{helperText}</span>}
+      {error && (
+        <span id={`${inputId}-error`} className="gt-error-text" role="alert">
+          {error}
+        </span>
+      )}
+      {!error && helperText && (
+        <span id={`${inputId}-helper`} className="gt-helper-text">
+          {helperText}
+        </span>
+      )}
     </div>
   );
-};
+});
 
 export default Input;
