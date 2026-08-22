@@ -8,7 +8,12 @@ import {
 } from '../controllers/tripController.js';
 import { protect } from '../middleware/authMiddleware.js';
 
+import tripStopRoutes from './tripStopRoutes.js';
+
 const router = express.Router();
+
+// Mount nested trip stops router
+router.use('/:tripId/stops', tripStopRoutes);
 
 // Apply 'protect' middleware to all trip routes
 router.use(protect);
