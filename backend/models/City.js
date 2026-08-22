@@ -36,6 +36,14 @@ const City = sequelize.define('City', {
     allowNull: true,
     defaultValue: 0,
   },
+  latitude: {
+    type: DataTypes.FLOAT,
+    allowNull: true,
+  },
+  longitude: {
+    type: DataTypes.FLOAT,
+    allowNull: true,
+  },
 }, {
   tableName: 'Cities',
   timestamps: false,
