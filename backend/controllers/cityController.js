@@ -1,33 +1,33 @@
 import models from '../models/index.js';
-import { Op } from 'sequelize';
+import { buildSequelizeQuery, buildPaginationMetadata } from '../utils/queryHelper.js';
 
 // @desc    Get all cities (with optional search query)
 // @route   GET /api/cities
 // @access  Public
 export const getCities = async (req, res, next) => {
   try {
-    const { search, country } = req.query;
-    
-    let whereClause = {};
-    
-    if (search) {
-      whereClause.name = {
-        [Op.iLike]: `%${search}%`
-      };
-    }
-    
-    if (country) {
-      whereClause.country = {
-        [Op.iLike]: `%${country}%`
-      };
-    }
+    const allowedFilters = ['country', 'region', 'costIndex'];
+    const searchFields = ['name'];
 
-    const cities = await models.City.findAll({
-      where: whereClause,
-      order: [['popularity', 'DESC'], ['name', 'ASC']],
+    const { where, limit, offset, order, page } = buildSequelizeQuery(
+      req.query,
+      allowedFilters,
+      searchFields
+    );
+
+    // Default sort if none provided
+    const finalOrder = order.length > 0 ? order : [['popularity', 'DESC'], ['name', 'ASC']];
+
+    const { count, rows: cities } = await models.City.findAndCountAll({
+      where,
+      limit,
+      offset,
+      order: finalOrder,
     });
 
-    res.status(200).json({ success: true, count: cities.length, data: cities });
+    const pagination = buildPaginationMetadata(count, page, limit);
+
+    res.status(200).json({ success: true, pagination, count: cities.length, data: cities });
   } catch (error) {
     next(error);
   }
